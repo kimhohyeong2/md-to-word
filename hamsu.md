@@ -85,27 +85,3 @@ MainWindow
 main()
 
 * 프로그램을 실행한다.
-
-4. main.py (김형호)
-
-main()
-
-* 아직 없음
-
-5. 추가 기능 (김형호)
-
-아직 없음. 구현하면서 이 파일에 추가한다.
-
-* 제목·부제목별 서식
-* 미리보기
-* 자동 목차
-* 파일 옮겨서 변환
-* 암호 걸기
-* zip, 7z 압축
-* 우클릭 즉시 변환
-
-6. 아직 연결되지 않은 부분
-
-* gui.py는 file_manager.py의 함수를 쓰지 않는다. 폴더 탐색과 저장 경로를 gui.py가 직접 처리한다.
-* gui.py의 기본 저장 폴더는 홈 폴더/Documents/md_to_docx_result로, file_manager.py의 홈 폴더/result와 다르다.
-* convert_file()은 같은 이름의 파일이 있으면 덮어쓴다. get_output_path()를 쓰도록 연결해야 한다.
