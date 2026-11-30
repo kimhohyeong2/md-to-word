@@ -293,21 +293,6 @@ md-to-word/
 └── .gitignore
 ```
 
-## 9. 개발 라이브러리
-
-requirements.txt:
-
-```txt
-python-docx
-mistune
-PyQt5
-Pillow
-chardet
-py7zr
-msoffcrypto-tool
-PyInstaller
-```
-
 ### 표준 라이브러리 (별도 설치 불필요)
 
 - pathlib
@@ -322,39 +307,3 @@ PyInstaller
 ### 별도 설치 프로그램
 
 - Inno Setup
-
-## 10. 개발 전 합의 사항
-
-개별 기능 개발 전에 함수 이름, 매개변수, 반환값을 통일한다.
-
-| 파일 | 함수 및 클래스 | 역할 |
-|---|---|---|
-| converter.py | convert_file() | Markdown 변환 |
-| file_manager.py | get_md_files() | Markdown 파일 탐색 |
-| file_manager.py | get_output_path() | 저장 경로 생성 |
-| file_manager.py | create_output_folder() | 결과 폴더 생성 |
-| gui.py | MainWindow | 프로그램 화면 |
-| main.py | main() | 프로그램 실행 |
-
-위 함수 이름은 제안 사항이며, 팀원 간 합의 후 확정한다.
-
-압축 및 문서 암호화 기능은 구현 여부를 별도로 결정한다.
-
-## 11. 프로젝트 일정
-
-| 일정 | 내용 |
-|---|---|
-| 11월 27일 | 중간 보고서 제출 |
-| 12월 4일 | 최종 제출 |
-| 12월 8일 | 최종 발표 |
-
-## 12. 작업 시 주의사항
-
-- 자신이 담당하는 파일을 중심으로 수정한다.
-- 다른 팀원의 파일을 임의로 수정하지 않는다.
-- main 브랜치에 직접 push하지 않는다.
-- 기능을 구현할 때마다 개별 테스트를 진행한다.
-- 오류 발생 시 팀원에게 공유한다.
-- 가상환경(.venv)은 GitHub에 업로드하지 않는다.
-- 추가 라이브러리를 사용할 경우 requirements.txt에 반영한다.
-- 함수 이름이나 매개변수를 변경할 경우 팀원에게 공유한다.
