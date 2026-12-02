@@ -131,8 +131,8 @@ md-to-word/
 ├── test_converter.py
 ├── test_file_manager.py
 ├── requirements.txt
-├── hamsu.md             함수 이름·매개변수 규칙
-└── STEP-by-step.md      개발 가이드
+├── hamsu.md             함수 이름·매개변수 규칙 (제거됨)
+└── STEP-by-step.md      개발 가이드 (제거됨)
 ```
 
 ### 기여자
