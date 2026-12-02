@@ -1,6 +1,5 @@
-#converter.py
-
-from dataclasses import dataclass, asdict
+import re
+from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -22,6 +21,12 @@ class ConversionSettings:
     margin_bottom: float = 20.0
     margin_left: float = 20.0
     margin_right: float = 20.0
+    heading_font_name: str = ""
+    h1_size: float = 19.0
+    h2_size: float = 16.0
+    h3_size: float = 14.0
+    toc_enabled: bool = False
+    toc_exclude: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -36,6 +41,12 @@ class ConversionSettings:
             margin_bottom=float(data.get("margin_bottom", 20.0)),
             margin_left=float(data.get("margin_left", 20.0)),
             margin_right=float(data.get("margin_right", 20.0)),
+            heading_font_name=str(data.get("heading_font_name", "")),
+            h1_size=float(data.get("h1_size", 19.0)),
+            h2_size=float(data.get("h2_size", 16.0)),
+            h3_size=float(data.get("h3_size", 14.0)),
+            toc_enabled=bool(data.get("toc_enabled", False)),
+            toc_exclude=[str(t) for t in data.get("toc_exclude", [])],
         )
 
 
@@ -47,6 +58,7 @@ class MarkdownToDocxConverter:
             plugins=["table", "strikethrough"],
         )
         self._warnings: List[str] = []
+        self._toc: Optional[List[Tuple[int, str]]] = None
 
     def read_markdown(self, md_path: Path) -> str:
         path = Path(md_path)
@@ -260,11 +272,16 @@ class MarkdownToDocxConverter:
             elif t_type == "linebreak":
                 paragraph.add_run().add_break()
 
+            elif t_type == "inline_html":
+                if re.match(r"<br\s*/?>", token.get("raw", ""), re.IGNORECASE):
+                    paragraph.add_run().add_break()
+
     def _render_heading(self, doc: Document, token: Dict[str, Any], base_dir: Path) -> None:
         attrs = token.get("attrs", {})
         level = max(1, min(int(attrs.get("level", token.get("level", 1))), 6))
-        size_delta = {1: 8.0, 2: 5.0, 3: 3.0, 4: 1.5, 5: 0.5, 6: 0.0}
-        heading_size = self.settings.font_size + size_delta.get(level, 0.0)
+        sizes = {1: self.settings.h1_size, 2: self.settings.h2_size, 3: self.settings.h3_size}
+        size_delta = {4: 1.5, 5: 0.5, 6: 0.0}
+        heading_size = sizes.get(level, self.settings.font_size + size_delta.get(level, 0.0))
 
         p = doc.add_heading(level=level)
         p.paragraph_format.line_spacing = self.settings.line_spacing
@@ -280,11 +297,59 @@ class MarkdownToDocxConverter:
             font_size=heading_size,
             color=RGBColor(25, 35, 55),
         )
+        if self.settings.heading_font_name:
+            for run in p.runs:
+                self._set_run_font_name(run, self.settings.heading_font_name)
+
+    def _set_run_font_name(self, run, font_name: str) -> None:
+        run.font.name = font_name
+        rFonts = run._r.get_or_add_rPr().find(qn("w:rFonts"))
+        for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rFonts.set(qn(attr), font_name)
+
+    def _plain_text(self, tokens: List[Dict[str, Any]]) -> str:
+        text = ""
+        for token in tokens:
+            if "children" in token:
+                text += self._plain_text(token["children"])
+            else:
+                text += token.get("raw", token.get("text", ""))
+        return text.strip()
+
+    def _collect_toc(self, tokens: List[Dict[str, Any]]) -> List[Tuple[int, str]]:
+        exclude = {t.strip() for t in self.settings.toc_exclude if t.strip()}
+        headings = []
+        for token in tokens:
+            if token.get("type") == "heading":
+                text = self._plain_text(token.get("children", []))
+                if text and text not in exclude:
+                    headings.append((int(token.get("attrs", {}).get("level", 1)), text))
+        return headings
+
+    def _render_toc(self, doc: Document, headings: List[Tuple[int, str]]) -> None:
+        p = doc.add_paragraph()
+        self._set_paragraph_spacing(p, space_after_pt=6.0)
+        self._apply_font_to_run(p.add_run("목차"), font_size=self.settings.h2_size, bold=True)
+        for level, text in headings:
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Mm(6 * (level - 1))
+            self._set_paragraph_spacing(p, space_after_pt=2.0)
+            self._apply_font_to_run(p.add_run(text))
+        doc.add_paragraph()
+
+    def _new_list_num_id(self, doc: Document, style_name: str) -> int:
+        numbering = doc.part.numbering_part.element
+        base_num_id = doc.styles[style_name].element.pPr.numPr.numId.val
+        abstract_id = numbering.num_having_numId(base_num_id).abstractNumId.val
+        num = numbering.add_num(abstract_id)
+        num.add_lvlOverride(ilvl=0).add_startOverride(1)
+        return num.numId
 
     def _render_list(self, doc: Document, token: Dict[str, Any], base_dir: Path, depth: int = 0) -> None:
         attrs = token.get("attrs", {})
         ordered = bool(attrs.get("ordered", token.get("ordered", False)))
         style_name = "List Number" if ordered else "List Bullet"
+        num_id = self._new_list_num_id(doc, style_name) if ordered else None
 
         for item in token.get("children", []):
             if item.get("type") != "list_item":
@@ -296,6 +361,10 @@ class MarkdownToDocxConverter:
                 if c_type in ("block_text", "paragraph"):
                     if not wrote_primary:
                         p = doc.add_paragraph(style=style_name)
+                        if num_id is not None:
+                            numPr = p._p.get_or_add_pPr().get_or_add_numPr()
+                            numPr.get_or_add_ilvl().val = 0
+                            numPr.get_or_add_numId().val = num_id
                         wrote_primary = True
                     else:
                         p = doc.add_paragraph()
@@ -308,6 +377,9 @@ class MarkdownToDocxConverter:
 
                 elif c_type == "list":
                     self._render_list(doc, child, base_dir, depth=depth + 1)
+
+                else:
+                    self._render_blocks(doc, [child], base_dir)
 
     def _render_table(self, doc: Document, token: Dict[str, Any], base_dir: Path) -> None:
         rows_data: List[Tuple[bool, List[Dict[str, Any]]]] = []
@@ -413,6 +485,8 @@ class MarkdownToDocxConverter:
                     italic=True,
                     color=RGBColor(85, 95, 110),
                 )
+            else:
+                self._render_blocks(doc, [child], base_dir)
 
     def _render_blocks(self, doc: Document, tokens: List[Dict[str, Any]], base_dir: Path) -> None:
         for token in tokens:
@@ -420,6 +494,8 @@ class MarkdownToDocxConverter:
 
             if t_type == "heading":
                 self._render_heading(doc, token, base_dir)
+            elif t_type == "paragraph" and self._toc is not None and self._plain_text(token.get("children", [])) == "[TOC]":
+                self._render_toc(doc, self._toc)
             elif t_type == "paragraph":
                 p = doc.add_paragraph()
                 self._set_paragraph_spacing(p, space_after_pt=4.0)
@@ -440,22 +516,39 @@ class MarkdownToDocxConverter:
                     f"</w:pBdr>"
                 )
                 p._p.get_or_add_pPr().append(pBdr)
+            elif t_type == "block_html":
+                text = re.sub(r"<[^>]+>", "", token.get("raw", "")).strip()
+                if text:
+                    p = doc.add_paragraph()
+                    self._set_paragraph_spacing(p, space_after_pt=4.0)
+                    run = p.add_run(text)
+                    self._apply_font_to_run(run)
+            elif t_type != "blank_line":
+                self._warnings.append(f"지원하지 않는 형식이라 건너뛰었습니다: {t_type}")
 
-    def convert_file(self, md_path: Path, output_dir: Path) -> Tuple[bool, str, List[str]]:
+    def convert_file(self, md_path: Path, output_path: Path) -> Tuple[bool, str, List[str]]:
         self._warnings = []
         try:
             src_path = Path(md_path).resolve()
-            out_dir = Path(output_dir).resolve()
-            out_dir.mkdir(parents=True, exist_ok=True)
+            dest_path = Path(output_path).resolve()
+            dest_path.parent.mkdir(parents=True, exist_ok=True)
 
             md_text = self.read_markdown(src_path)
             tokens = self.parse_markdown(md_text)
 
             doc = Document()
             self._configure_document(doc)
+
+            self._toc = self._collect_toc(tokens) if self.settings.toc_enabled else None
+            has_marker = any(
+                t.get("type") == "paragraph" and self._plain_text(t.get("children", [])) == "[TOC]"
+                for t in tokens
+            )
+            if self._toc is not None and not has_marker:
+                self._render_toc(doc, self._toc)
+
             self._render_blocks(doc, tokens, src_path.parent)
 
-            dest_path = out_dir / f"{src_path.stem}.docx"
             doc.save(str(dest_path))
             return True, str(dest_path), list(self._warnings)
 
