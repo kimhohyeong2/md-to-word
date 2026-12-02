@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>720</width>
+    <height>620</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MD to Word 변환기</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="main_layout">
+    <item>
+     <widget class="QTabWidget" name="tab_widget">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tab_convert">
+       <attribute name="title">
+        <string>변환</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="convert_layout">
+        <item>
+         <widget class="QGroupBox" name="file_group">
+          <property name="title">
+           <string>변환할 마크다운(.md) 파일</string>
+          </property>
+          <layout class="QVBoxLayout" name="file_layout">
+           <item>
+            <layout class="QHBoxLayout" name="file_btn_row">
+             <item>
+              <widget class="QPushButton" name="btn_add_files">
+               <property name="text">
+                <string>파일 선택...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_add_folder">
+               <property name="text">
+                <string>폴더 선택...</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_remove_selected">
+               <property name="text">
+                <string>선택 삭제</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_clear_files">
+               <property name="text">
+                <string>목록 비우기</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="file_btn_spacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QLabel" name="lbl_file_count">
+               <property name="text">
+                <string>선택된 파일: 0개</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QListWidget" name="file_list_widget">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>120</height>
+              </size>
+             </property>
+             <property name="selectionMode">
+              <enum>QAbstractItemView::ExtendedSelection</enum>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="out_group">
+          <property name="title">
+           <string>저장 폴더</string>
+          </property>
+          <layout class="QHBoxLayout" name="out_layout">
+           <item>
+            <widget class="QLineEdit" name="txt_output_dir">
+             <property name="readOnly">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btn_change_output">
+             <property name="text">
+              <string>변경...</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btn_open_output">
+             <property name="text">
+              <string>열기</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="run_row">
+          <item>
+           <widget class="QLabel" name="lbl_status">
+            <property name="text">
+             <string>대기 중</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="run_spacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btn_preview">
+            <property name="text">
+             <string>미리보기</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btn_convert">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>36</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>변환 시작</string>
+            </property>
+            <property name="default">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QProgressBar" name="progress_bar">
+          <property name="value">
+           <number>0</number>
+          </property>
+          <property name="format">
+           <string>%v / %m (%p%)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTextEdit" name="txt_log">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+          <property name="placeholderText">
+           <string>변환 기록이 여기에 표시됩니다.</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_style">
+       <attribute name="title">
+        <string>서식</string>
+       </attribute>
+       <layout class="QGridLayout" name="style_grid">
+        <item row="0" column="0">
+         <widget class="QGroupBox" name="body_group">
+          <property name="title">
+           <string>본문</string>
+          </property>
+          <layout class="QFormLayout" name="body_form">
+           <item row="0" column="0">
+            <widget class="QLabel" name="lbl_font">
+             <property name="text">
+              <string>글꼴</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QFontComboBox" name="font_combo">
+             <property name="currentFont">
+              <font>
+               <family>돋움</family>
+              </font>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lbl_font_size">
+             <property name="text">
+              <string>글자 크기</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QDoubleSpinBox" name="spin_font_size">
+             <property name="suffix">
+              <string> pt</string>
+             </property>
+             <property name="minimum">
+              <double>6.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>72.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>0.500000000000000</double>
+             </property>
+             <property name="value">
+              <double>11.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="lbl_line_spacing">
+             <property name="text">
+              <string>줄 간격</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QDoubleSpinBox" name="spin_line_spacing">
+             <property name="suffix">
+              <string> 배</string>
+             </property>
+             <property name="minimum">
+              <double>1.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>3.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>0.050000000000000</double>
+             </property>
+             <property name="value">
+              <double>1.150000000000000</double>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="0" column="1" rowspan="2">
+         <widget class="QGroupBox" name="margin_group">
+          <property name="title">
+           <string>여백</string>
+          </property>
+          <layout class="QFormLayout" name="margin_form">
+           <item row="0" column="0">
+            <widget class="QLabel" name="lbl_margin_top">
+             <property name="text">
+              <string>위</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QDoubleSpinBox" name="spin_margin_top">
+             <property name="suffix">
+              <string> mm</string>
+             </property>
+             <property name="minimum">
+              <double>0.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>100.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>1.000000000000000</double>
+             </property>
+             <property name="value">
+              <double>20.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lbl_margin_bottom">
+             <property name="text">
+              <string>아래</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QDoubleSpinBox" name="spin_margin_bottom">
+             <property name="suffix">
+              <string> mm</string>
+             </property>
+             <property name="minimum">
+              <double>0.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>100.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>1.000000000000000</double>
+             </property>
+             <property name="value">
+              <double>20.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="lbl_margin_left">
+             <property name="text">
+              <string>왼쪽</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QDoubleSpinBox" name="spin_margin_left">
+             <property name="suffix">
+              <string> mm</string>
+             </property>
+             <property name="minimum">
+              <double>0.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>100.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>1.000000000000000</double>
+             </property>
+             <property name="value">
+              <double>20.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="lbl_margin_right">
+             <property name="text">
+              <string>오른쪽</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QDoubleSpinBox" name="spin_margin_right">
+             <property name="suffix">
+              <string> mm</string>
+             </property>
+             <property name="minimum">
+              <double>0.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>100.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>1.000000000000000</double>
+             </property>
+             <property name="value">
+              <double>20.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QGroupBox" name="heading_group">
+          <property name="title">
+           <string>제목</string>
+          </property>
+          <layout class="QFormLayout" name="heading_form">
+           <item row="0" column="0">
+            <widget class="QCheckBox" name="chk_heading_font">
+             <property name="text">
+              <string>제목 글꼴 따로</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QFontComboBox" name="font_combo_heading">
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="currentFont">
+              <font>
+               <family>돋움</family>
+              </font>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lbl_h1">
+             <property name="text">
+              <string>제목 (#)</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QDoubleSpinBox" name="spin_h1_size">
+             <property name="suffix">
+              <string> pt</string>
+             </property>
+             <property name="minimum">
+              <double>6.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>72.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>0.500000000000000</double>
+             </property>
+             <property name="value">
+              <double>19.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="lbl_h2">
+             <property name="text">
+              <string>부제목 (##)</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QDoubleSpinBox" name="spin_h2_size">
+             <property name="suffix">
+              <string> pt</string>
+             </property>
+             <property name="minimum">
+              <double>6.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>72.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>0.500000000000000</double>
+             </property>
+             <property name="value">
+              <double>16.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="lbl_h3">
+             <property name="text">
+              <string>소제목 (###)</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QDoubleSpinBox" name="spin_h3_size">
+             <property name="suffix">
+              <string> pt</string>
+             </property>
+             <property name="minimum">
+              <double>6.000000000000000</double>
+             </property>
+             <property name="maximum">
+              <double>72.000000000000000</double>
+             </property>
+             <property name="singleStep">
+              <double>0.500000000000000</double>
+             </property>
+             <property name="value">
+              <double>14.000000000000000</double>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <spacer name="style_spacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_extra">
+       <attribute name="title">
+        <string>추가 기능</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="extra_layout">
+        <item>
+         <widget class="QGroupBox" name="toc_group">
+          <property name="title">
+           <string>자동 목차</string>
+          </property>
+          <layout class="QVBoxLayout" name="toc_layout">
+           <item>
+            <widget class="QCheckBox" name="chk_toc">
+             <property name="text">
+              <string>목차 넣기</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="txt_toc_exclude">
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="placeholderText">
+              <string>목차에서 뺄 제목 (쉼표로 구분)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lbl_toc_hint">
+             <property name="text">
+              <string>본문에 [TOC]라고 쓰면 그 자리에, 없으면 맨 위에 넣습니다.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="pw_group">
+          <property name="title">
+           <string>암호</string>
+          </property>
+          <layout class="QHBoxLayout" name="pw_layout">
+           <item>
+            <widget class="QCheckBox" name="chk_password">
+             <property name="text">
+              <string>Word 파일에 암호 걸기</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="txt_password">
+             <property name="enabled">
+              <bool>false</bool>
+             </property>
+             <property name="echoMode">
+              <enum>QLineEdit::Password</enum>
+             </property>
+             <property name="placeholderText">
+              <string>암호</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="archive_group">
+          <property name="title">
+           <string>압축</string>
+          </property>
+          <layout class="QHBoxLayout" name="archive_layout">
+           <item>
+            <widget class="QLabel" name="lbl_archive">
+             <property name="text">
+              <string>결과를</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="combo_archive">
+             <item>
+              <property name="text">
+               <string>압축 안 함</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>zip</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>7z</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lbl_archive2">
+             <property name="text">
+              <string>파일로 묶기</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="archive_spacer">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="move_group">
+          <property name="title">
+           <string>원본 옮기기</string>
+          </property>
+          <layout class="QVBoxLayout" name="move_layout">
+           <item>
+            <widget class="QCheckBox" name="chk_move_source">
+             <property name="text">
+              <string>변환이 끝난 .md 파일을 다른 폴더로 옮기기</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="move_row">
+             <item>
+              <widget class="QLineEdit" name="txt_move_dir">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="readOnly">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_change_move_dir">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="text">
+                <string>폴더 선택...</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <spacer name="extra_spacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_preview">
+       <attribute name="title">
+        <string>미리보기</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="preview_layout">
+        <item>
+         <widget class="QLabel" name="lbl_preview_file">
+          <property name="text">
+           <string>변환 탭에서 파일을 고르고 [미리보기]를 누르세요.</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTextBrowser" name="txt_preview"/>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar"/>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
