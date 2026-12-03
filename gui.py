@@ -100,6 +100,8 @@ class ConversionWorker(QThread):
             name = converted[0].stem if len(converted) == 1 else save_dir.name
             try:
                 archive = compress_files(converted, save_dir / name, self.archive_format)
+                for docx in converted:
+                    docx.unlink(missing_ok=True)
                 self.log_message.emit(f"📦 압축 파일을 만들었습니다 → {archive}")
             except Exception as exc:
                 self.log_message.emit(f"  ✖ 압축에 실패했습니다: {exc}")
@@ -125,6 +127,7 @@ class WindowClass(QMainWindow, form_class):
         self.btn_convert.clicked.connect(self.on_start_conversion)
         self.btn_preview.clicked.connect(self.on_preview)
         self.btn_change_move_dir.clicked.connect(self.on_change_move_dir)
+        self.btn_save_config.clicked.connect(self.on_save_config)
 
         self.chk_heading_font.toggled.connect(self.font_combo_heading.setEnabled)
         self.chk_toc.toggled.connect(self.txt_toc_exclude.setEnabled)
@@ -283,6 +286,14 @@ class WindowClass(QMainWindow, form_class):
         except Exception:
             pass
 
+    def on_save_config(self) -> None:
+        self._save_config()
+        self.statusbar.showMessage("설정을 저장했습니다. (암호는 저장하지 않습니다)", 3000)
+
+    def closeEvent(self, event) -> None:
+        self._save_config()
+        event.accept()
+
     def _load_config(self) -> None:
         if not CONFIG_PATH.is_file():
             return
@@ -347,11 +358,16 @@ class WindowClass(QMainWindow, form_class):
         if self.chk_move_source.isChecked() and not move_dir:
             QMessageBox.warning(self, "폴더 오류", "원본을 옮길 폴더를 선택하거나 [원본 옮기기]를 꺼 주세요.")
             return
+        if move_dir:
+            answer = QMessageBox.question(
+                self, "원본 옮기기 확인",
+                f"변환에 성공한 원본 .md 파일을 아래 폴더로 옮깁니다.\n(원래 위치에서는 사라집니다)\n\n{move_dir}\n\n계속할까요?")
+            if answer != QMessageBox.Yes:
+                return
 
         archive_format = {1: "zip", 2: "7z"}.get(self.combo_archive.currentIndex(), "")
 
         settings = self._gather_settings()
-        self._save_config()
 
         self._set_controls_enabled(False)
         self.progress_bar.setMaximum(len(self.selected_files))
